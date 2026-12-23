@@ -26,7 +26,15 @@ case "${DESKTOP:-}:${DISPLAY_BACKEND:-}" in
     hyprland:anland-wayland) command_line='exec /usr/bin/hyprland-anland' ;;
     hyprland:zygone-wayland) command_line="${zygone_prep}; exec /usr/bin/Hyprland" ;;
     mango:anland-wayland) command_line='exec /usr/bin/mango-anland' ;;
-    denial:anland-wayland) command_line='exec /usr/bin/denial-anland' ;;
+    denial:anland-wayland)
+        # 0.7.7 的入口是 /usr/bin/denial-session（upstream 名）；兼容旧包的
+        # /usr/bin/denial-anland。两者在 anland 包内互为符号链接。
+        if [[ -x /usr/bin/denial-session ]]; then
+            command_line='exec /usr/bin/denial-session'
+        else
+            command_line='exec /usr/bin/denial-anland'
+        fi
+        ;;
     *)
         echo "不支持的桌面会话：${DESKTOP:-未设置}/${DISPLAY_BACKEND:-未设置}" >&2
         exit 1
